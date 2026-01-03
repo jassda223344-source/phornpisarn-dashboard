@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>พรพิศาล ค้าส่ง | ระบบบัญชี</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-100 to-slate-300 min-h-screen">
+
+<div class="max-w-md mx-auto p-4">
+  <h1 class="text-2xl font-bold text-center mb-4">📊 พรพิศาล ค้าส่ง</h1>
+
+  <div class="bg-white rounded-xl shadow p-4 space-y-2">
+    <select id="type" class="w-full p-2 border rounded">
+      <option value="income">รายรับ</option>
+      <option value="expense">รายจ่าย</option>
+    </select>
+
+    <input id="title" placeholder="รายละเอียด" class="w-full p-2 border rounded">
+    <input id="amount" type="number" placeholder="ยอดเงิน" class="w-full p-2 border rounded">
+    <input id="image" type="file" accept="image/*" capture="environment"
+           class="w-full p-2 border rounded">
+
+    <button onclick="save()"
+      class="w-full bg-indigo-600 text-white py-2 rounded-xl font-semibold">
+      ➕ บันทึก
+    </button>
+  </div>
+
+  <div class="grid grid-cols-3 gap-2 my-4 text-center">
+    <div class="bg-green-500 text-white rounded p-2">
+      <p>รายรับ</p><b id="income">0</b>
+    </div>
+    <div class="bg-red-500 text-white rounded p-2">
+      <p>รายจ่าย</p><b id="expense">0</b>
+    </div>
+    <div class="bg-blue-500 text-white rounded p-2">
+      <p>คงเหลือ</p><b id="total">0</b>
+    </div>
+  </div>
+
+  <div id="list" class="space-y-2"></div>
+</div>
+
+<script>
+const API = 'https://phornpisarn-api.onrender.com'; // 👈 แก้ให้ตรงของคุณ
+
+function save(){
+  const fd = new FormData();
+  fd.append('type', type.value);
+  fd.append('title', title.value);
+  fd.append('amount', amount.value);
+  fd.append('image', image.files[0]);
+
+  fetch(API + '/add', { method:'POST', body:fd })
+    .then(()=>load());
+}
+
+function load(){
+  fetch(API + '/summary').then(r=>r.json()).then(s=>{
+    income.innerText = s.income || 0;
+    expense.innerText = s.expense || 0;
+    total.innerText = (s.income||0)-(s.expense||0);
+  });
+
+  fetch(API + '/records').then(r=>r.json()).then(d=>{
+    list.innerHTML = d.map(i=>`
+      <div class="bg-white rounded shadow p-2">
+        <b>${i.type==='income'?'💰':'💸'} ${i.title}</b>
+        <p>${i.amount} บาท</p>
+        ${i.image?`<img src="${API}/${i.image}" class="rounded mt-1">`:''}
+      </div>
+    `).join('');
+  });
+}
+load();
+</script>
+</body>
+</html>
